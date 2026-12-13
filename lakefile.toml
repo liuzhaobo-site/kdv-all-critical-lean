@@ -1,0 +1,9 @@
+name = "kdv_all_critical"
+defaultTargets = ["KdVFull"]
+
+[[require]]
+name = "kdv_verification"
+path = "deps/kdv_base"
+
+[[lean_lib]]
+name = "KdVFull"
