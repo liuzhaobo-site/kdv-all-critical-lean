@@ -5,7 +5,7 @@ This repository contains a self-contained Lean 4 formalization accompanying the 
 > **Yuesheng Zhuo and Zhaobo Liu**,
 > *Obstructions to local null controllability of the KdV equation at all critical lengths*.
 
-> **Download**: The complete self-contained source tree (404 Lean files, verification scripts, and checksums) is published as a release archive (`kdv-all-critical-lean-v1.0.zip` and `SHA256SUMS.txt`) under [Releases](https://github.com/liuzhaobo-site/kdv-all-critical-lean/releases/tag/v1.0).
+> **Download**: The complete self-contained source tree (404 Lean files, verification scripts, and checksums) is published as a release archive (`kdv-all-critical-lean-v1.0.1.zip` and `SHA256SUMS.txt`) under [Releases](https://github.com/liuzhaobo-site/kdv-all-critical-lean/releases/tag/v1.0.1).
 
 Every theorem, corollary, proposition, and lemma in the paper—together with the cubic power-series comparison (Section 3.2), the Appendix C residual check (Remark 3.2), the large-time square-root controllability estimate at non-static critical lengths, and the sectorial fractional powers of the KdV differential operator—is proved without `sorry`, `admit`, custom axioms, or `native_decide`. All exported theorems depend exclusively on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -13,7 +13,7 @@ Every theorem, corollary, proposition, and lemma in the paper—together with th
 
 - `KdVFull.lean`, `KdVFull/`: main formalization library (226 Lean modules).
 - `deps/kdv_base/`: bundled base library (`KdV`, 177 Lean modules) providing the linear KdV semigroup, weak energy solutions (`NguyenSolution`), and core estimates.
-- `verification/PaperContracts.lean`: standalone contract file outside the proof library that imports only `KdVFull` and checks the exact statements of all seven numbered results plus the real sectorial domain identification.
+- `verification/PaperContracts.lean`: standalone contract file outside the proof library that imports only `KdVFull` and type-checks the exact statements of all seven numbered results (including the unrestricted existence/uniqueness and small-data estimates of Lemma 4.1, and the large-time square-root control estimate of Corollary 1.3(iii)), the real sectorial domain identification, the Section 3.2 cubic-coefficient and Wronskian checks, and the Remark 3.2 Appendix C residual/boundary checks.
 - `verification/verify.py`: cross-platform verification script (source scan, strict contract compilation, axiom audit, and `leanchecker` replay).
 - `check.sh`: convenience wrapper running `lake build KdV KdVFull` followed by `verification/verify.py`.
 
@@ -31,8 +31,13 @@ Every theorem, corollary, proposition, and lemma in the paper—together with th
 | **Lemma 3.1** | Forced Dirichlet eigenvalue balance law in $\mathcal{E}_T$ | `KdVFull.Paper.dirichlet_balance` | `KdVFull/Static/DirichletBalance.lean` |
 | **Section 3.2** | Vanishing of the cubic cascade integral $\iint \alpha\beta\sin x\,dx\,dt = 0$ | `KdVFull.Static.cubic_coefficient_zero` | `KdVFull/Static/CubicCoefficient.lean` |
 | **Section 3.2** | Exact Wronskian proof that $\delta_\lambda'(L) - \psi_\lambda'(L) = 0$ in Coron–Crépeau Lemma 11 | `KdVFull.Literature.explicit_cc04_profiles` | `KdVFull/Literature/ExplicitProfiles.lean` |
-| **Remark 3.2** | Differential and right-endpoint incompatibility of the printed Appendix C formula (C.3) | `KdVFull.Literature.CC04.appendix_C3_fails_BVP` | `KdVFull/Literature/AppendixBoundaryProblem.lean` |
-| **Lemma 4.1** | Backward zero-energy Lax lift on the physical cylinder (existence, bounds, and uniqueness) | `KdVFull.Lift.backward_lift_from_data` | `KdVFull/Lift/DataLift.lean` |
+| **Remark 3.2** | Unconjugated $-e^{2ib_0x}$ ODE residual in (C.6) and right-endpoint failure of printed (C.3) | `KdVFull.Literature.CC04.appendixZ_residual`, `KdVFull.Literature.CC04.appendix_C3_fails_BVP` | `KdVFull/Literature/AppendixBoundaryProblem.lean` |
+| **Lemma 4.1** | Unrestricted existence & uniqueness of the backward zero-energy Lax lift on $[0,T]\times\overline{I}$ | `KdVFull.Lift.existsUnique_physical_profile` | `KdVFull/Lift/PairUniqueness.lean` |
+| **Lemma 4.1** | Small-data positivity $f > 1/2$ and $H^2(I)$ estimates on the physical cylinder | `KdVFull.Lift.backward_lift_from_data` | `KdVFull/Lift/DataLift.lean` |
+
+### Note on Internal Proof Realizations
+
+All exported theorem, corollary, proposition, and lemma statements—together with the Section 3.2 Wronskian proof and the Remark 3.2 Appendix C checks—match the manuscript verbatim and are checked directly in `verification/PaperContracts.lean`. Internally, `KdVFull` realizes three intermediate proofs via mathematically equivalent routes: Lemma 3.1 uses an $H^{-2}$ absolute-continuity / Lebesgue-point derivation (equivalent to the manuscript's Steklov forward time average); Lemma 4.1 derives its small-data bounds via a backward energy-ball Gronwall argument (equivalent to the manuscript's $\|f-1\|_2^2$ energy Gronwall estimate); and Theorem 1.2 uses a cubic-weight moment functional (equivalent to the manuscript's $\frac{\kappa}{L^2}\|xP\|_2^2$ moment functional). Because the formal contracts and kernel replay verify the exact exported statements, the formal guarantee for every stated result is unaffected.
 
 ## Building and Verification
 
